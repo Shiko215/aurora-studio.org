@@ -1,27 +1,27 @@
-"""Regression checks for the public AdSense ads.txt file.
+"""Regression checks: the site carries no advertising.
+
+AdSense was removed on 25 December 2026 so the site needs no advertising
+consent banner. These checks keep ad scripts and ads.txt from returning
+unnoticed.
 
 Run: python -m unittest discover -s tests -v
 """
 from pathlib import Path
-import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED = "google.com, pub-1445900364467339, DIRECT, f08c47fec0942fa0"
 
 
-class AdsTxtTests(unittest.TestCase):
-    def test_lowercase_filename_and_no_case_variant(self):
-        self.assertTrue((ROOT / "ads.txt").is_file())
+class NoAdvertisingTests(unittest.TestCase):
+    def test_no_ads_txt(self):
+        self.assertFalse((ROOT / "ads.txt").exists())
         self.assertFalse((ROOT / "Ads.txt").exists())
 
-    def test_authorized_seller_matches_page_adsense_account(self):
-        ads = (ROOT / "ads.txt").read_text(encoding="utf-8")
-        self.assertEqual(ads.splitlines(), [EXPECTED])
-        self.assertTrue(ads.endswith(chr(10)), "ads.txt must end with a newline")
+    def test_homepage_has_no_adsense(self):
         homepage = (ROOT / "index.html").read_text(encoding="utf-8")
-        publisher_ids = set(re.findall(r"ca-pub-([0-9]{16})", homepage))
-        self.assertEqual(publisher_ids, {"1445900364467339"})
+        self.assertNotIn("adsbygoogle", homepage)
+        self.assertNotIn("googlesyndication", homepage)
+        self.assertNotIn("ca-pub-", homepage)
 
 
 if __name__ == "__main__":
